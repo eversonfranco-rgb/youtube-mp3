@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; media-src 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; style-src 'self'" />
+  <title>YouTube → MP3 / MP4</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">&#9654;</span>
+        <div>
+          <h1>YouTube → MP3 / MP4</h1>
+          <p class="subtitle">Download de vídeos e conversão em alta qualidade</p>
+        </div>
+      </div>
+      <div id="ytdlp-status" class="status-pill" title="Estado do yt-dlp">
+        <span class="dot"></span><span id="ytdlp-status-text">a verificar…</span>
+      </div>
+    </header>
+
+    <section id="setup-bar" class="setup hidden">
+      <div class="setup-row">
+        <span id="setup-text">A preparar o yt-dlp…</span>
+        <button id="setup-btn" class="btn ghost" hidden>Atualizar yt-dlp</button>
+      </div>
+      <div class="progress thin"><div id="setup-progress" class="bar"></div></div>
+    </section>
+
+    <main>
+    <section class="card">
+      <label class="field-label" for="url">Link do vídeo ou playlist</label>
+      <div class="url-row">
+        <input id="url" type="text" placeholder="https://www.youtube.com/watch?v=..." spellcheck="false" autofocus />
+        <button id="paste-btn" class="btn" title="Colar do clipboard">Colar</button>
+        <button id="preview-btn" class="btn" title="Carregar pré-visualização">Prévia</button>
+      </div>
+
+      <div id="preview-card" class="preview hidden" aria-live="polite">
+        <div class="preview-media">
+          <div id="preview-thumb-wrap" class="preview-thumb-wrap">
+            <img id="preview-thumb" class="preview-thumb" alt="Miniatura do vídeo" />
+            <button id="preview-play" class="preview-play" type="button" title="Tocar prévia">&#9654;</button>
+          </div>
+          <div id="preview-embed" class="preview-embed hidden"></div>
+        </div>
+        <div class="preview-meta">
+          <p id="preview-title" class="preview-title">—</p>
+          <p id="preview-channel" class="preview-channel"></p>
+          <p id="preview-duration" class="preview-duration"></p>
+          <p id="preview-status" class="preview-status"></p>
+          <p id="preview-error" class="preview-error hidden"></p>
+          <div class="preview-actions">
+            <button id="preview-open" class="btn ghost small hidden" title="Assistir no navegador">Abrir no navegador</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="format-switch" role="radiogroup" aria-label="Formato de download">
+        <label class="fmt-choice" id="fmt-audio">
+          <input type="radio" name="format" value="audio" checked />
+          <span class="fmt-body">
+            <span class="fmt-name">Somente áudio</span>
+            <span class="fmt-desc">MP3 — menor arquivo</span>
+          </span>
+        </label>
+        <label class="fmt-choice" id="fmt-video">
+          <input type="radio" name="format" value="video" />
+          <span class="fmt-body">
+            <span class="fmt-name">Vídeo + áudio</span>
+            <span class="fmt-desc">MP4 — com imagem (H.264)</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="options">
+        <div class="opt">
+          <label class="field-label" id="quality-label" for="quality">Qualidade do MP3</label>
+          <select id="quality">
+            <option value="320" selected data-which="audio">Extrema - 320 kbps</option>
+            <option value="v0" data-which="audio">Alta - V0 (~245 kbps)</option>
+            <option value="256" data-which="audio">Alta - 256 kbps</option>
+            <option value="192" data-which="audio">Boa - 192 kbps</option>
+            <option value="128" data-which="audio">Normal - 128 kbps</option>
+            <option value="2160" data-which="video">4K - 2160p</option>
+            <option value="1440" data-which="video">2K - 1440p</option>
+            <option value="1080" selected data-which="video">Full HD - 1080p</option>
+            <option value="720" data-which="video">HD - 720p</option>
+            <option value="480" data-which="video">480p</option>
+          </select>
+          <p class="hint" id="quality-hint">O MP3 preserva a qualidade máxima do áudio de origem do vídeo.</p>
+        </div>
+        <div class="opt">
+          <label class="field-label" for="folder">Pasta de destino</label>
+          <div class="folder-row">
+            <input id="folder" type="text" readonly />
+            <button id="folder-btn" class="btn" title="Escolher pasta">Alterar</button>
+          </div>
+          <label class="check holyrics-check">
+            <input type="checkbox" id="save-holyrics" />
+            <span>Salvar na pasta do Holyrics (<span id="holyrics-kind">áudio</span>)</span>
+          </label>
+          <div id="holyrics-row" class="holyrics-row hidden">
+            <label class="field-label small-label" for="holyrics-base">Pasta base do Holyrics</label>
+            <div class="folder-row">
+              <input id="holyrics-base" type="text" placeholder="Ex: C:\Holyrics\Holyrics" />
+              <button id="holyrics-detect-btn" class="btn" title="Detectar automaticamente">Detectar</button>
+              <button id="holyrics-pick-btn" class="btn" title="Escolher pasta">…</button>
+            </div>
+            <p class="hint" id="holyrics-hint">O arquivo será salvo na subpasta de mídia do Holyrics (áudio/vídeo).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="opt small">
+        <label class="check">
+          <input type="checkbox" id="playlist" />
+          <span>Baixar a playlist inteira (se o link for de uma playlist)</span>
+        </label>
+      </div>
+
+      <button id="download-btn" class="btn primary big">
+        <span class="btn-icon">&#11015;</span> <span id="download-label">Baixar e converter para MP3</span>
+      </button>
+      <p id="form-error" class="form-error hidden"></p>
+    </section>
+
+      <section class="card">
+        <div class="jobs-head">
+          <h2>Downloads</h2>
+          <button id="clear-btn" class="btn ghost small" hidden>Limpar concluídos</button>
+        </div>
+        <div id="empty" class="empty">
+          <p>Nenhum download ainda.</p>
+          <p class="dim">Cole um link lá em cima, veja a prévia e pressione "Baixar".</p>
+        </div>
+        <ul id="jobs" class="jobs"></ul>
+      </section>
+      <section class="card update-card">
+        <div class="jobs-head">
+          <h2>Atualizações</h2>
+          <span id="update-status" class="update-badge">a verificar…</span>
+        </div>
+        <label class="field-label" for="update-repo">Repositório GitHub (owner/repo)</label>
+        <div class="folder-row">
+          <input id="update-repo" type="text" placeholder="eversonfranco-rgb/youtube-mp3" spellcheck="false" />
+          <button id="update-repo-save" class="btn" title="Salvar repositório">Salvar</button>
+          <button id="update-check-btn" class="btn" title="Buscar nova versão no GitHub">Verificar</button>
+        </div>
+        <p class="hint" id="update-repo-hint">O app procura automaticamente por novas versões publicadas no GitHub.</p>
+
+        <div id="update-info" class="update-info hidden">
+          <p id="update-version" class="update-version"></p>
+          <p id="update-notes" class="update-notes"></p>
+          <div class="progress thin"><div id="update-progress" class="bar"></div></div>
+          <p id="update-progress-text" class="hint"></p>
+          <div class="preview-actions">
+            <button id="update-download-btn" class="btn primary">Baixar atualização</button>
+            <button id="update-install-btn" class="btn hidden">Instalar agora</button>
+            <button id="update-site-btn" class="btn ghost">Ver no GitHub</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      Powered by
+      <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noreferrer">yt-dlp</a>
+      — use apenas com conteúdo que tenha o direito de baixar
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

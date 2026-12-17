@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+*.mp3
+*.mp4
+*.sfk
+*.tmp
+.DS_Store
+Thumbs.db
