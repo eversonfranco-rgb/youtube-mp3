@@ -471,6 +471,45 @@ ipcMain.handle('update:install', async (_e, filePath) => {
   }
 });
 
+// Download + instalação silenciosa (NSIS /S) + relançamento do app.
+ipcMain.handle('update:install-auto', async (_e, filePath) => {
+  if (!filePath || !fs.existsSync(filePath)) return { ok: false, error: 'Arquivo de atualização não encontrado.' };
+  try {
+    const mode = /setup/i.test(path.basename(filePath)) ? 'setup' : 'portable';
+    const updatesDir = path.join(app.getPath('userData'), 'updates');
+    fs.mkdirSync(updatesDir, { recursive: true });
+    const scriptPath = path.join(updatesDir, 'install-relaunch.ps1');
+
+    const script = [
+      'param([string]$Installer, [string]$Exe, [string]$Mode)',
+      'Start-Sleep -Milliseconds 1500',
+      'if ($Mode -eq "setup") {',
+      '  Start-Process -FilePath $Installer -ArgumentList "/S" -PassThru -Wait',
+      '  Start-Sleep -Seconds 2',
+      '  if (Test-Path $Exe) { Start-Process -FilePath $Exe }',
+      '} else {',
+      '  Start-Process -FilePath $Installer',
+      '}',
+    ].join('\r\n');
+    fs.writeFileSync(scriptPath, script, 'utf8');
+
+    const child = spawn('powershell.exe', [
+      '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath,
+      '-Installer', filePath,
+      '-Exe', process.execPath,
+      '-Mode', mode,
+    ], { detached: true, windowsHide: true, stdio: 'ignore' });
+    child.unref();
+
+    send('update:installing', { filePath, mode });
+    setTimeout(() => app.quit(), 800);
+
+    return { ok: true, started: true, mode };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
 ipcMain.handle('app:open-external', async (_e, target) => {
   if (typeof target !== 'string' || !/^https?:\/\//i.test(target)) {
     return { ok: false, error: 'Link inválido.' };

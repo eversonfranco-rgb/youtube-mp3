@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('api', {
   checkUpdates: () => ipcRenderer.invoke('update:check'),
   downloadUpdate: (asset) => ipcRenderer.invoke('update:download', asset),
   installUpdate: (filePath) => ipcRenderer.invoke('update:install', filePath),
+  installUpdateAuto: (filePath) => ipcRenderer.invoke('update:install-auto', filePath),
 
   // Subscrição de eventos vindos do processo principal.
   on: (channel, cb) => {

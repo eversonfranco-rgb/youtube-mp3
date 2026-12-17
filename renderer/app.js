@@ -51,7 +51,10 @@
     updateNotes: $('#update-notes'),
     updateProgress: $('#update-progress'),
     updateProgressText: $('#update-progress-text'),
+    updatePath: $('#update-path'),
+    updateAutoBtn: $('#update-auto-btn'),
     updateDownloadBtn: $('#update-download-btn'),
+    updateOpenFileBtn: $('#update-open-file-btn'),
     updateInstallBtn: $('#update-install-btn'),
     updateSiteBtn: $('#update-site-btn'),
   };
@@ -742,7 +745,6 @@
     }
 
     updateData = res;
-    if (res.repo) el.updateRepo.value = res.repo;
 
     if (!res.hasUpdate) {
       setUpdateStatus('atualizado', 'ok');
@@ -756,7 +758,11 @@
     el.updateNotes.textContent = (res.release.body || 'Sem notas de versão.').trim().slice(0, 1200);
     el.updateProgress.style.width = '0%';
     el.updateProgressText.textContent = res.asset ? ('Arquivo: ' + res.asset.name) : 'Nenhum instalador encontrado na release.';
+    el.updatePath.textContent = '';
+    el.updatePath.classList.add('hidden');
+    el.updateAutoBtn.hidden = !res.asset;
     el.updateDownloadBtn.hidden = !res.asset;
+    el.updateOpenFileBtn.hidden = true;
     el.updateInstallBtn.hidden = true;
   }
 
@@ -793,12 +799,55 @@
       updateFilePath = res.path;
       el.updateProgress.style.width = '100%';
       el.updateProgressText.textContent = 'Baixado: ' + res.name;
+      el.updatePath.textContent = 'Salvo em: ' + res.path;
+      el.updatePath.classList.remove('hidden');
+      el.updateOpenFileBtn.hidden = false;
       el.updateInstallBtn.hidden = false;
       setUpdateStatus('pronto para instalar', 'warn');
     } catch (e) {
       el.updateProgressText.textContent = 'Falha: ' + (e && e.message ? e.message : e);
     } finally {
       updateBusy = false;
+      el.updateDownloadBtn.disabled = false;
+    }
+  }
+
+  async function autoUpdate() {
+    if (!updateData || !updateData.asset || updateBusy) return;
+    updateBusy = true;
+    el.updateAutoBtn.disabled = true;
+    el.updateDownloadBtn.disabled = true;
+    el.updateProgress.style.width = '0%';
+    el.updateProgressText.textContent = 'A baixar atualização…';
+    setUpdateStatus('a baixar…', 'warn');
+
+    try {
+      const dl = await window.api.downloadUpdate(updateData.asset);
+      if (!dl || !dl.ok) {
+        el.updateProgressText.textContent = 'Falha no download: ' + ((dl && dl.error) || 'erro desconhecido');
+        setUpdateStatus('falha no download', 'bad');
+        return;
+      }
+
+      updateFilePath = dl.path;
+      el.updateProgress.style.width = '100%';
+      el.updateProgressText.textContent = 'Instalando… o app será reiniciado.';
+      el.updatePath.textContent = 'Arquivo: ' + dl.path;
+      el.updatePath.classList.remove('hidden');
+      setUpdateStatus('a instalar…', 'warn');
+
+      const res = await window.api.installUpdateAuto(dl.path);
+      if (!res || !res.ok) {
+        el.updateProgressText.textContent = 'Falha ao instalar: ' + ((res && res.error) || 'erro desconhecido');
+        setUpdateStatus('falha na instalação', 'bad');
+      }
+      // Se chegou aqui, o processo principal vai fechar o app e reiniciá-lo.
+    } catch (e) {
+      el.updateProgressText.textContent = 'Falha: ' + (e && e.message ? e.message : e);
+      setUpdateStatus('erro', 'bad');
+    } finally {
+      updateBusy = false;
+      el.updateAutoBtn.disabled = false;
       el.updateDownloadBtn.disabled = false;
     }
   }
@@ -815,7 +864,11 @@
   }
 
   el.updateCheckBtn.addEventListener('click', () => checkUpdates(false));
+  el.updateAutoBtn.addEventListener('click', autoUpdate);
   el.updateDownloadBtn.addEventListener('click', downloadUpdate);
+  el.updateOpenFileBtn.addEventListener('click', () => {
+    if (updateFilePath) window.api.openFile(updateFilePath);
+  });
   el.updateInstallBtn.addEventListener('click', installUpdate);
 
   function openUpdateSource() {
@@ -830,6 +883,11 @@
     const pct = Math.round(p.percent || 0);
     el.updateProgress.style.width = pct + '%';
     el.updateProgressText.textContent = `A baixar… ${pct}%`;
+  });
+
+  window.api.on('update:installing', () => {
+    setUpdateStatus('a instalar…', 'warn');
+    el.updateProgressText.textContent = 'Instalando… o app será reiniciado.';
   });
 
   // ---------------------------------------------------------------

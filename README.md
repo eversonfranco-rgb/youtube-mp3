@@ -23,7 +23,9 @@ Os arquivos ficam em `dist/`:
 
 Repositório: https://github.com/eversonfranco-rgb/youtube-mp3
 
-O app verifica automaticamente as releases do GitHub ao abrir. Também há um botão **Verificar** na seção **Atualizações**.
+O app verifica automaticamente as releases do GitHub ao abrir. Quando há versão nova, clique em **Atualizar agora**: ele baixa, instala silenciosamente e reinicia o app sozinho.
+
+O arquivo baixado fica em `%APPDATA%\YouTube MP3\updates\`. Se preferir fazer manualmente, use **Baixar apenas** e depois **Instalar manualmente** ou **Abrir arquivo baixado**.
 
 ### Como publicar uma correção nova
 
@@ -51,7 +53,7 @@ O app verifica automaticamente as releases do GitHub ao abrir. Também há um bo
    powershell -ExecutionPolicy Bypass -File scripts\publish-release.ps1
    ```
 
-6. Ao abrir o app, ele avisa que existe versão nova e oferece **Baixar atualização** → **Instalar agora**.
+6. Ao abrir o app, ele avisa que existe versão nova e oferece **Atualizar agora** (download + instalação + reinício automáticos).
 
 > Se o repositório mudar, abra a seção **Atualizações**, informe `owner/repo` ou a URL do GitHub e clique em **Salvar**.
 
