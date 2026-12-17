@@ -44,7 +44,14 @@ O app verifica automaticamente as releases do GitHub ao abrir. Também há um bo
    ```
 
 4. O GitHub Actions (`release.yml`) compila o Windows, cria a release e anexa os `.exe`.
-5. Ao abrir o app, ele avisa que existe versão nova e oferece **Baixar atualização** → **Instalar agora**.
+5. Se preferir publicar manualmente a partir do seu PC, rode:
+
+   ```powershell
+   npm run dist
+   powershell -ExecutionPolicy Bypass -File scripts\publish-release.ps1
+   ```
+
+6. Ao abrir o app, ele avisa que existe versão nova e oferece **Baixar atualização** → **Instalar agora**.
 
 > Se o repositório mudar, abra a seção **Atualizações**, informe `owner/repo` ou a URL do GitHub e clique em **Salvar**.
 
