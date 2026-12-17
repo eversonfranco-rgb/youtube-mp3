@@ -43,9 +43,7 @@
     statusPill: $('#ytdlp-status'),
     statusText: $('#ytdlp-status-text'),
     formError: $('#form-error'),
-    updateRepo: $('#update-repo'),
-    updateRepoSave: $('#update-repo-save'),
-    updateRepoHint: $('#update-repo-hint'),
+    updateSourceBtn: $('#update-source-btn'),
     updateCheckBtn: $('#update-check-btn'),
     updateStatus: $('#update-status'),
     updateInfo: $('#update-info'),
@@ -762,11 +760,6 @@
     el.updateInstallBtn.hidden = true;
   }
 
-  async function loadUpdateConfig() {
-    const res = await window.api.getUpdateRepo();
-    if (res && res.ok && res.repo) el.updateRepo.value = res.repo;
-  }
-
   async function checkUpdates(silent = false) {
     if (updateBusy) return;
     updateBusy = true;
@@ -821,23 +814,17 @@
     el.updateProgressText.textContent = 'Conclua a instalação e reinicie o app.';
   }
 
-  el.updateRepoSave.addEventListener('click', async () => {
-    const res = await window.api.setUpdateRepo(el.updateRepo.value.trim());
-    if (!res || !res.ok) {
-      el.updateRepoHint.textContent = 'Erro: ' + ((res && res.error) || 'repositório inválido');
-      return;
-    }
-    el.updateRepo.value = res.repo;
-    el.updateRepoHint.textContent = 'Repositório salvo: ' + res.repo;
-    checkUpdates(true);
-  });
-
   el.updateCheckBtn.addEventListener('click', () => checkUpdates(false));
   el.updateDownloadBtn.addEventListener('click', downloadUpdate);
   el.updateInstallBtn.addEventListener('click', installUpdate);
-  el.updateSiteBtn.addEventListener('click', () => {
-    if (updateData && updateData.release.htmlUrl) window.api.openExternal(updateData.release.htmlUrl);
-  });
+
+  function openUpdateSource() {
+    const target = (updateData && updateData.release.htmlUrl)
+      || 'https://github.com/eversonfranco-rgb/youtube-mp3/releases';
+    window.api.openExternal(target);
+  }
+  el.updateSourceBtn.addEventListener('click', openUpdateSource);
+  el.updateSiteBtn.addEventListener('click', openUpdateSource);
 
   window.api.on('update:progress', (p) => {
     const pct = Math.round(p.percent || 0);
@@ -854,7 +841,6 @@
     setFormat('audio');
     // Auto-detect Holyrics in background (non-blocking)
     detectHolyrics().catch(() => {});
-    await loadUpdateConfig();
     // Verificação silenciosa logo após abrir o app.
     setTimeout(() => checkUpdates(true), 4000);
   })();

@@ -139,17 +139,18 @@
         <ul id="jobs" class="jobs"></ul>
       </section>
       <section class="card update-card">
-        <div class="jobs-head">
-          <h2>Atualizações</h2>
-          <span id="update-status" class="update-badge">a verificar…</span>
+        <div class="update-head">
+          <div>
+            <h2>Atualizações</h2>
+            <p class="hint">Verificação automática ao abrir • fonte:
+              <button id="update-source-btn" class="link-btn" title="Abrir releases no GitHub">GitHub</button>
+            </p>
+          </div>
+          <div class="update-head-actions">
+            <span id="update-status" class="update-badge">a verificar…</span>
+            <button id="update-check-btn" class="btn small" title="Buscar nova versão no GitHub">Buscar atualização</button>
+          </div>
         </div>
-        <label class="field-label" for="update-repo">Repositório GitHub (owner/repo)</label>
-        <div class="folder-row">
-          <input id="update-repo" type="text" placeholder="eversonfranco-rgb/youtube-mp3" spellcheck="false" />
-          <button id="update-repo-save" class="btn" title="Salvar repositório">Salvar</button>
-          <button id="update-check-btn" class="btn" title="Buscar nova versão no GitHub">Verificar</button>
-        </div>
-        <p class="hint" id="update-repo-hint">O app procura automaticamente por novas versões publicadas no GitHub.</p>
 
         <div id="update-info" class="update-info hidden">
           <p id="update-version" class="update-version"></p>

@@ -276,3 +276,16 @@ input[readonly] { color: var(--text-dim); cursor: default; }
   max-height: 160px; overflow-y: auto;
 }
 .update-info .progress { margin: 8px 0 4px; }
+
+.update-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.update-head .hint { margin-top: 4px; }
+.update-head-actions { display: flex; align-items: center; gap: 8px; }
+.link-btn {
+  background: none; border: none; padding: 0;
+  color: var(--accent); font: inherit; font-size: inherit;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}
+.link-btn:hover { filter: brightness(1.15); }
